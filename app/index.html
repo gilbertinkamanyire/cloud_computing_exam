@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Horizon Organisation Portal — Official online hub for organisation information, announcements, and community resources." />
+  <title>Horizon Organisation Portal | Information, Announcements &amp; Resources</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="Horizon Organisation Portal Home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span class="brand-text">
+          <strong>Horizon Portal</strong>
+          <small>Information &amp; Resource Hub</small>
+        </span>
+      </a>
+
+      <button
+        id="nav-toggle"
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#announcements">Announcements</a></li>
+          <li><a href="#resources">Resources</a></li>
+          <li><a href="#about">About &amp; FAQ</a></li>
+          <li><a href="#contact" class="nav-cta">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero / Homepage Purpose Section -->
+    <section id="home" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Official Organisation Portal</span>
+          <h1>Connecting Members with Timely Information, Announcements &amp; Resources</h1>
+          <p class="lead">
+            Welcome to the Horizon Organisation Portal. This cloud-hosted platform serves as our
+            central hub for publishing verified updates, policy notices, downloadable guides,
+            and community support resources.
+          </p>
+          <div class="hero-actions">
+            <a href="#announcements" class="btn btn-primary">View Announcements</a>
+            <a href="#resources" class="btn btn-secondary">Browse Resources</a>
+          </div>
+          <div class="build-pill" id="hero-build-badge" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Release <strong id="app-version">v1.0.0</strong> &bull; Build <code id="app-build">2026.12.08-001</code></span>
+          </div>
+        </div>
+
+        <aside class="hero-summary" aria-label="Portal highlights">
+          <div class="summary-card">
+            <h2>Portal At a Glance</h2>
+            <dl class="metrics-list">
+              <div>
+                <dt>Active Announcements</dt>
+                <dd id="metric-announcements">4</dd>
+              </div>
+              <div>
+                <dt>Published Resources</dt>
+                <dd id="metric-resources">4</dd>
+              </div>
+              <div>
+                <dt>Deployment Model</dt>
+                <dd>AWS S3 + GitHub Actions CI/CD</dd>
+              </div>
+              <div>
+                <dt>Last Updated</dt>
+                <dd id="metric-updated">2026-12-08</dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 1: Announcements -->
+    <section id="announcements" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Latest Updates</span>
+            <h2>Organisation Announcements</h2>
+          </div>
+          <p class="section-desc">Filter official notices by category or search by keyword.</p>
+        </div>
+
+        <div class="toolbar" role="search" aria-label="Filter announcements">
+          <div class="filter-group" role="group" aria-label="Announcement categories">
+            <button type="button" class="filter-btn is-active" data-announcement-filter="all">All</button>
+            <button type="button" class="filter-btn" data-announcement-filter="general">General</button>
+            <button type="button" class="filter-btn" data-announcement-filter="events">Events</button>
+            <button type="button" class="filter-btn" data-announcement-filter="policy">Policy</button>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search announcements</span>
+            <input
+              type="search"
+              id="announcement-search"
+              placeholder="Search announcements..."
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        <div id="announcements-list" class="card-grid" aria-live="polite"></div>
+        <p id="announcements-empty" class="empty-state" hidden>
+          No announcements match your current filter. Try clearing the search box.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: Resources & Downloads -->
+    <section id="resources" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Document Library</span>
+            <h2>Member Resources &amp; Guides</h2>
+          </div>
+          <p class="section-desc">Access onboarding handbooks, operational forms, and annual reports.</p>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Resource types">
+            <button type="button" class="filter-btn is-active" data-resource-filter="all">All</button>
+            <button type="button" class="filter-btn" data-resource-filter="guide">Guides</button>
+            <button type="button" class="filter-btn" data-resource-filter="form">Forms</button>
+            <button type="button" class="filter-btn" data-resource-filter="report">Reports</button>
+          </div>
+        </div>
+
+        <div id="resources-list" class="card-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: About & FAQ -->
+    <section id="about" class="section">
+      <div class="container about-grid">
+        <div>
+          <span class="section-kicker">Who We Are</span>
+          <h2>About the Organisation</h2>
+          <p>
+            Horizon Organisation coordinates community outreach, digital literacy workshops, and
+            public resource distribution. Our portal ensures that every stakeholder—members,
+            volunteers, and partners—can reliably access current information from any device.
+          </p>
+          <ul class="info-list">
+            <li><strong>Office Hours:</strong> Monday – Friday, 08:30 – 17:00 EAT</li>
+            <li><strong>Support Desk:</strong> <a href="mailto:info@horizon-portal.example">info@horizon-portal.example</a></li>
+            <li><strong>Service Region:</strong> East Africa &amp; Partner Hubs</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Frequently Asked Questions</h3>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>How often are announcements updated?</summary>
+              <p>Updates are published automatically through our CI/CD pipeline whenever approved changes are merged to the main branch.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How can I verify which version of the portal is live?</summary>
+              <p>Check the release version and build identifier in the homepage badge or footer, or inspect <code>/version.json</code>.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I submit feedback or request a resource?</summary>
+              <p>Use the inquiry form below to send a message to our communications coordinator.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Contact & Feedback Form -->
+    <section id="contact" class="section section-alt">
+      <div class="container contact-wrap">
+        <div>
+          <span class="section-kicker">Get In Touch</span>
+          <h2>Submit an Inquiry or Feedback</h2>
+          <p>Have a question about an announcement or need help locating a document? Send us a note.</p>
+        </div>
+
+        <form id="inquiry-form" class="inquiry-form" novalidate>
+          <div class="form-row">
+            <label for="sender-name">Full Name</label>
+            <input type="text" id="sender-name" name="name" required placeholder="e.g. Sarah Namukasa" />
+          </div>
+          <div class="form-row">
+            <label for="sender-email">Email Address</label>
+            <input type="email" id="sender-email" name="email" required placeholder="sarah@example.org" />
+          </div>
+          <div class="form-row">
+            <label for="sender-topic">Topic</label>
+            <select id="sender-topic" name="topic">
+              <option value="general">General Information</option>
+              <option value="announcement">Announcement Clarification</option>
+              <option value="resource">Resource Request</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="sender-message">Message</label>
+            <textarea id="sender-message" name="message" rows="4" required placeholder="Write your message (minimum 10 characters)..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Send Inquiry</button>
+          <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="current-year">2026</span> Horizon Organisation Portal. Hosted on AWS S3.</p>
+      <p class="footer-meta">
+        Version <strong id="footer-version">v1.0.0</strong> | Build <code id="footer-build">2026.12.08-001</code> |
+        <a href="version.json">version.json</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Resource Preview Modal -->
+  <div id="resource-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close modal">&times;</button>
+      <span id="modal-type" class="badge">Resource</span>
+      <h3 id="modal-title">Resource Title</h3>
+      <p id="modal-summary"></p>
+      <p class="modal-meta" id="modal-meta"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close-modal>Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="portal.js"></script>
+</body>
+</html>

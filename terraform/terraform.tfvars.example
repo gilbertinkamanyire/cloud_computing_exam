@@ -1,0 +1,6 @@
+aws_region           = "eu-north-1"
+project_name         = "horizon-portal"
+environment          = "prod"
+github_repository    = "gilbertinkamanyire/cloud_computing_exam"
+github_branch        = "main"
+create_oidc_provider = true

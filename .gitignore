@@ -1,0 +1,22 @@
+# Terraform local state and cache files (MUST NOT be committed to public repos)
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfplan
+crash.log
+crash.*.log
+*.tfvars
+!terraform.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Node & OS artifacts
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
