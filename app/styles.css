@@ -126,8 +126,40 @@ body {
   font-size: 0.95rem;
 }
 
-.primary-nav a:hover {
+.primary-nav a:hover,
+.primary-nav a.is-current {
   color: var(--primary);
+}
+
+.primary-nav a.is-current:not(.nav-cta) {
+  border-bottom: 2px solid var(--primary);
+  padding-bottom: 2px;
+}
+
+.page-banner {
+  padding: 2.75rem 0 2rem;
+  background: radial-gradient(circle at top right, #dbeafe 0%, var(--bg) 65%);
+  border-bottom: 1px solid var(--border);
+}
+
+.page-banner h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+}
+
+.recent-inquiries {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
 }
 
 .nav-cta {

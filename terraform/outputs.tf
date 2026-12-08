@@ -22,3 +22,13 @@ output "github_actions_role_arn" {
   description = "IAM Role ARN to configure in GitHub repository variable AWS_ROLE_ARN for OIDC deployment."
   value       = aws_iam_role.github_actions_deploy.arn
 }
+
+output "api_endpoint" {
+  description = "Public API Gateway HTTP API base URL for the serverless backend."
+  value       = aws_apigatewayv2_api.http_api.api_endpoint
+}
+
+output "lambda_function_name" {
+  description = "Name of the AWS Lambda backend function."
+  value       = aws_lambda_function.api.function_name
+}

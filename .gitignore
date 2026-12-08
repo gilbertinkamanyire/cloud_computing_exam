@@ -4,6 +4,7 @@
 *.tfstate.*
 tfplan
 *.tfplan
+backend.zip
 crash.log
 crash.*.log
 *.tfvars

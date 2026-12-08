@@ -60,9 +60,6 @@ const RESOURCES = [
   }
 ];
 
-/**
- * Filter announcements by category and optional search query.
- */
 function filterAnnouncements(items, category = "all", query = "") {
   const normalizedCategory = String(category || "all").toLowerCase().trim();
   const normalizedQuery = String(query || "").toLowerCase().trim();
@@ -78,18 +75,20 @@ function filterAnnouncements(items, category = "all", query = "") {
   });
 }
 
-/**
- * Filter resources by type.
- */
-function filterResources(items, type = "all") {
+function filterResources(items, type = "all", query = "") {
   const normalizedType = String(type || "all").toLowerCase().trim();
-  if (normalizedType === "all") return items.slice();
-  return items.filter((item) => item.type.toLowerCase() === normalizedType);
+  const normalizedQuery = String(query || "").toLowerCase().trim();
+
+  return items.filter((item) => {
+    const matchesType = normalizedType === "all" || item.type.toLowerCase() === normalizedType;
+    const matchesQuery =
+      !normalizedQuery ||
+      item.title.toLowerCase().includes(normalizedQuery) ||
+      item.summary.toLowerCase().includes(normalizedQuery);
+    return matchesType && matchesQuery;
+  });
 }
 
-/**
- * Validate inquiry form payload.
- */
 function validateInquiryForm({ name, email, message }) {
   const trimmedName = String(name || "").trim();
   const trimmedEmail = String(email || "").trim();
@@ -108,9 +107,6 @@ function validateInquiryForm({ name, email, message }) {
   return { valid: true, error: null };
 }
 
-/**
- * Format version metadata for display.
- */
 function formatVersionBadge(versionInfo) {
   const version = versionInfo?.version || "1.0.0";
   const build = versionInfo?.build || "dev";
@@ -129,28 +125,97 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
+function loadStoredList(key) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredList(key, items) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function getApiBaseUrl() {
+  if (typeof window !== "undefined" && window.PORTAL_CONFIG && window.PORTAL_CONFIG.apiBaseUrl) {
+    return String(window.PORTAL_CONFIG.apiBaseUrl).replace(/\/$/, "");
+  }
+  return "";
+}
+
+async function apiRequest(path, options = {}) {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl || typeof fetch !== "function") return null;
+  const res = await fetch(`${baseUrl}${path}`, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
 function initPortal() {
   if (typeof document === "undefined") return;
 
-  const announcementsList = document.getElementById("announcements-list");
-  const announcementsEmpty = document.getElementById("announcements-empty");
-  const resourcesList = document.getElementById("resources-list");
-  const searchInput = document.getElementById("announcement-search");
   const navToggle = document.getElementById("nav-toggle");
   const primaryNav = document.getElementById("primary-nav");
-  const inquiryForm = document.getElementById("inquiry-form");
-  const formFeedback = document.getElementById("form-feedback");
-  const modal = document.getElementById("resource-modal");
+  if (navToggle && primaryNav) {
+    navToggle.addEventListener("click", () => {
+      const isOpen = primaryNav.classList.toggle("is-open");
+      navToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+  }
 
+  let allAnnouncements = [...loadStoredList("horizon_draft_announcements"), ...ANNOUNCEMENTS];
+
+  function renderFeaturedAndMetrics() {
+    const featuredAnnouncements = document.getElementById("featured-announcements");
+    if (featuredAnnouncements) {
+      featuredAnnouncements.innerHTML = allAnnouncements
+        .slice(0, 3)
+        .map(
+          (item) => `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge">${escapeHtml(item.category)}</span>
+              <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
+            </div>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.summary)}</p>
+          </article>`
+        )
+        .join("");
+    }
+
+    const metricAnn = document.getElementById("metric-announcements");
+    const metricRes = document.getElementById("metric-resources");
+    if (metricAnn) metricAnn.textContent = String(allAnnouncements.length);
+    if (metricRes) metricRes.textContent = String(RESOURCES.length);
+  }
+
+  renderFeaturedAndMetrics();
+
+  // Announcements page
+  const announcementsList = document.getElementById("announcements-list");
+  const announcementsEmpty = document.getElementById("announcements-empty");
+  const announcementSearch = document.getElementById("announcement-search");
   let activeAnnouncementCategory = "all";
-  let activeResourceType = "all";
 
   function renderAnnouncements() {
     if (!announcementsList) return;
     const filtered = filterAnnouncements(
-      ANNOUNCEMENTS,
+      allAnnouncements,
       activeAnnouncementCategory,
-      searchInput ? searchInput.value : ""
+      announcementSearch ? announcementSearch.value : ""
     );
 
     if (filtered.length === 0) {
@@ -175,9 +240,86 @@ function initPortal() {
       .join("");
   }
 
+  document.querySelectorAll("[data-announcement-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-announcement-filter]").forEach((b) => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      activeAnnouncementCategory = btn.getAttribute("data-announcement-filter") || "all";
+      renderAnnouncements();
+    });
+  });
+
+  if (announcementSearch) {
+    announcementSearch.addEventListener("input", renderAnnouncements);
+  }
+
+  const announcementForm = document.getElementById("announcement-form");
+  const annFeedback = document.getElementById("ann-feedback");
+  if (announcementForm && annFeedback) {
+    announcementForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const title = document.getElementById("ann-title").value.trim();
+      const category = document.getElementById("ann-category").value;
+      const summary = document.getElementById("ann-summary").value.trim();
+
+      annFeedback.classList.remove("is-success", "is-error");
+      if (title.length < 4 || summary.length < 10) {
+        annFeedback.textContent = "Please provide a title (4+ chars) and summary (10+ chars).";
+        annFeedback.classList.add("is-error");
+        return;
+      }
+
+      try {
+        const created = await apiRequest("/announcements", {
+          method: "POST",
+          body: JSON.stringify({ title, category, summary })
+        });
+        const newNotice = created?.item || {
+          id: `draft-${Date.now()}`,
+          title,
+          category,
+          date: new Date().toISOString().slice(0, 10),
+          summary
+        };
+        allAnnouncements.unshift(newNotice);
+        annFeedback.textContent = created?.item
+          ? "Announcement published to DynamoDB via API Gateway."
+          : "Draft announcement added locally.";
+        annFeedback.classList.add("is-success");
+        announcementForm.reset();
+        renderAnnouncements();
+        renderFeaturedAndMetrics();
+      } catch (err) {
+        annFeedback.textContent = err.message || "Unable to publish announcement.";
+        annFeedback.classList.add("is-error");
+      }
+    });
+  }
+
+  // Resources page
+  const resourcesList = document.getElementById("resources-list");
+  const resourcesEmpty = document.getElementById("resources-empty");
+  const resourceSearch = document.getElementById("resource-search");
+  const modal = document.getElementById("resource-modal");
+  const modalDownloadBtn = document.getElementById("modal-download-btn");
+  let activeResourceType = "all";
+  let selectedResource = null;
+
   function renderResources() {
     if (!resourcesList) return;
-    const filtered = filterResources(RESOURCES, activeResourceType);
+    const filtered = filterResources(
+      RESOURCES,
+      activeResourceType,
+      resourceSearch ? resourceSearch.value : ""
+    );
+
+    if (filtered.length === 0) {
+      resourcesList.innerHTML = "";
+      if (resourcesEmpty) resourcesEmpty.hidden = false;
+      return;
+    }
+
+    if (resourcesEmpty) resourcesEmpty.hidden = true;
     resourcesList.innerHTML = filtered
       .map(
         (item) => `
@@ -198,15 +340,6 @@ function initPortal() {
       .join("");
   }
 
-  document.querySelectorAll("[data-announcement-filter]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-announcement-filter]").forEach((b) => b.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      activeAnnouncementCategory = btn.getAttribute("data-announcement-filter") || "all";
-      renderAnnouncements();
-    });
-  });
-
   document.querySelectorAll("[data-resource-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-resource-filter]").forEach((b) => b.classList.remove("is-active"));
@@ -216,15 +349,8 @@ function initPortal() {
     });
   });
 
-  if (searchInput) {
-    searchInput.addEventListener("input", renderAnnouncements);
-  }
-
-  if (navToggle && primaryNav) {
-    navToggle.addEventListener("click", () => {
-      const isOpen = primaryNav.classList.toggle("is-open");
-      navToggle.setAttribute("aria-expanded", String(isOpen));
-    });
+  if (resourceSearch) {
+    resourceSearch.addEventListener("input", renderResources);
   }
 
   if (resourcesList && modal) {
@@ -233,6 +359,7 @@ function initPortal() {
       if (!target) return;
       const resource = RESOURCES.find((r) => r.id === target.getAttribute("data-resource-id"));
       if (!resource) return;
+      selectedResource = resource;
       document.getElementById("modal-type").textContent = resource.type;
       document.getElementById("modal-title").textContent = resource.title;
       document.getElementById("modal-summary").textContent = resource.summary;
@@ -245,16 +372,56 @@ function initPortal() {
         modal.hidden = true;
       });
     });
+
+    if (modalDownloadBtn) {
+      modalDownloadBtn.addEventListener("click", () => {
+        if (!selectedResource) return;
+        const content = `${selectedResource.title}\nType: ${selectedResource.type}\nFormat: ${selectedResource.format}\n\n${selectedResource.summary}\n`;
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${selectedResource.id}-summary.txt`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      });
+    }
+  }
+
+  // Contact page
+  const inquiryForm = document.getElementById("inquiry-form");
+  const formFeedback = document.getElementById("form-feedback");
+  const recentWrap = document.getElementById("recent-inquiries-wrap");
+  const recentList = document.getElementById("recent-inquiries-list");
+
+  function renderRecentInquiries(remoteItems) {
+    if (!recentWrap || !recentList) return;
+    const items = Array.isArray(remoteItems) ? remoteItems : loadStoredList("horizon_inquiries");
+    if (items.length === 0) {
+      recentWrap.hidden = true;
+      return;
+    }
+    recentWrap.hidden = false;
+    recentList.innerHTML = items
+      .slice(0, 5)
+      .map(
+        (entry) =>
+          `<li><strong>${escapeHtml(entry.topic)}</strong> — ${escapeHtml(entry.name)} (${escapeHtml(entry.date)})</li>`
+      )
+      .join("");
   }
 
   if (inquiryForm && formFeedback) {
-    inquiryForm.addEventListener("submit", (event) => {
+    inquiryForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const result = validateInquiryForm({
-        name: document.getElementById("sender-name").value,
-        email: document.getElementById("sender-email").value,
-        message: document.getElementById("sender-message").value
-      });
+      const name = document.getElementById("sender-name").value;
+      const email = document.getElementById("sender-email").value;
+      const topic = document.getElementById("sender-topic").value;
+      const message = document.getElementById("sender-message").value;
+
+      const result = validateInquiryForm({ name, email, message });
 
       formFeedback.classList.remove("is-success", "is-error");
       if (!result.valid) {
@@ -263,10 +430,54 @@ function initPortal() {
         return;
       }
 
-      formFeedback.textContent = "Thank you! Your inquiry has been recorded for our communications team.";
-      formFeedback.classList.add("is-success");
-      inquiryForm.reset();
+      try {
+        const created = await apiRequest("/inquiries", {
+          method: "POST",
+          body: JSON.stringify({ name, email, topic, message })
+        });
+        if (created?.item) {
+          const latest = await apiRequest("/inquiries");
+          renderRecentInquiries(latest?.items);
+          formFeedback.textContent = "Thank you! Your inquiry has been saved to DynamoDB.";
+        } else {
+          const stored = loadStoredList("horizon_inquiries");
+          stored.unshift({
+            name: name.trim(),
+            topic,
+            date: new Date().toISOString().slice(0, 10)
+          });
+          saveStoredList("horizon_inquiries", stored);
+          renderRecentInquiries();
+          formFeedback.textContent = "Thank you! Your inquiry has been recorded locally.";
+        }
+        formFeedback.classList.add("is-success");
+        inquiryForm.reset();
+      } catch (err) {
+        formFeedback.textContent = err.message || "Failed to submit inquiry.";
+        formFeedback.classList.add("is-error");
+      }
     });
+  }
+
+  // Hydrate announcements and inquiries from live API Gateway backend
+  apiRequest("/announcements")
+    .then((data) => {
+      if (data && Array.isArray(data.items) && data.items.length > 0) {
+        allAnnouncements = data.items;
+        renderAnnouncements();
+        renderFeaturedAndMetrics();
+      }
+    })
+    .catch(() => {});
+
+  if (recentWrap) {
+    apiRequest("/inquiries")
+      .then((data) => {
+        if (data && Array.isArray(data.items)) {
+          renderRecentInquiries(data.items);
+        }
+      })
+      .catch(() => {});
   }
 
   // Load version.json dynamically if served over HTTP(S)
@@ -292,6 +503,7 @@ function initPortal() {
 
   renderAnnouncements();
   renderResources();
+  renderRecentInquiries();
 }
 
 if (typeof document !== "undefined") {

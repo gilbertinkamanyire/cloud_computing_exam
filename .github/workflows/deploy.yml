@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Run automated portal tests
-        run: node --test tests/portal.test.js
+      - name: Run automated portal and backend tests
+        run: node --test tests/portal.test.js tests/backend.test.js
 
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v3

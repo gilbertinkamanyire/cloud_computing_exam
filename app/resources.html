@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Downloadable handbooks, operational forms, and annual reports from Horizon Organisation." />
+  <title>Resources | Horizon Organisation Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Horizon Organisation Portal Home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span class="brand-text">
+          <strong>Horizon Portal</strong>
+          <small>Information &amp; Resource Hub</small>
+        </span>
+      </a>
+
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="announcements.html">Announcements</a></li>
+          <li><a href="resources.html" class="is-current">Resources</a></li>
+          <li><a href="about.html">About &amp; FAQ</a></li>
+          <li><a href="contact.html" class="nav-cta">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <span class="eyebrow">Document Library</span>
+        <h1>Member Resources &amp; Guides</h1>
+        <p class="lead">Filter handbooks, forms, and reports by category, preview details, or download a summary copy.</p>
+      </div>
+    </section>
+
+    <section id="resources" class="section">
+      <div class="container">
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Resource types">
+            <button type="button" class="filter-btn is-active" data-resource-filter="all">All</button>
+            <button type="button" class="filter-btn" data-resource-filter="guide">Guides</button>
+            <button type="button" class="filter-btn" data-resource-filter="form">Forms</button>
+            <button type="button" class="filter-btn" data-resource-filter="report">Reports</button>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search resources</span>
+            <input type="search" id="resource-search" placeholder="Search resources..." autocomplete="off" />
+          </label>
+        </div>
+
+        <div id="resources-list" class="card-grid" aria-live="polite"></div>
+        <p id="resources-empty" class="empty-state" hidden>
+          No resources match your current filter.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="current-year">2026</span> Horizon Organisation Portal. Hosted on AWS S3.</p>
+      <p class="footer-meta">
+        Version <strong id="footer-version">v1.0.0</strong> | Build <code id="footer-build">2026.12.08-001</code> |
+        <a href="version.json">version.json</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Resource Preview Modal -->
+  <div id="resource-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close modal">&times;</button>
+      <span id="modal-type" class="badge">Resource</span>
+      <h3 id="modal-title">Resource Title</h3>
+      <p id="modal-summary"></p>
+      <p class="modal-meta" id="modal-meta"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="modal-download-btn">Download Summary (.txt)</button>
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="portal.js"></script>
+</body>
+</html>

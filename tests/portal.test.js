@@ -34,13 +34,17 @@ test("filterAnnouncements returns empty array when no match exists", () => {
   assert.equal(result.length, 0);
 });
 
-test("filterResources filters by resource type", () => {
+test("filterResources filters by resource type and search query", () => {
   const all = filterResources(RESOURCES, "all");
   assert.equal(all.length, RESOURCES.length);
 
   const guides = filterResources(RESOURCES, "guide");
   assert.ok(guides.length >= 1);
   assert.ok(guides.every((item) => item.type === "guide"));
+
+  const searched = filterResources(RESOURCES, "all", "Onboarding");
+  assert.equal(searched.length, 1);
+  assert.equal(searched[0].id, "res-1");
 });
 
 test("validateInquiryForm accepts valid input and rejects invalid fields", () => {
@@ -87,13 +91,29 @@ test("version.json is valid and contains version and build identifiers", () => {
   assert.ok(typeof data.build === "string" && data.build.length > 0);
 });
 
-test("index.html and error.html contain required sections and build identifiers", () => {
-  const indexHtml = fs.readFileSync(path.join(APP_DIR, "index.html"), "utf8");
-  const errorHtml = fs.readFileSync(path.join(APP_DIR, "error.html"), "utf8");
+test("multi-page HTML files and error.html contain navigation and required sections", () => {
+  const pages = [
+    { file: "index.html", requiredId: "home" },
+    { file: "announcements.html", requiredId: "announcements" },
+    { file: "resources.html", requiredId: "resources" },
+    { file: "about.html", requiredId: "about" },
+    { file: "contact.html", requiredId: "contact" }
+  ];
 
-  for (const id of ["home", "announcements", "resources", "about", "contact", "app-version", "app-build"]) {
-    assert.ok(indexHtml.includes(`id="${id}"`), `Missing element #${id} in index.html`);
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(APP_DIR, page.file), "utf8");
+    assert.ok(html.includes(`id="${page.requiredId}"`), `Missing #${page.requiredId} in ${page.file}`);
+    assert.ok(html.includes('href="announcements.html"'), `Missing announcements.html link in ${page.file}`);
+    assert.ok(html.includes('href="resources.html"'), `Missing resources.html link in ${page.file}`);
+    assert.ok(html.includes('href="about.html"'), `Missing about.html link in ${page.file}`);
+    assert.ok(html.includes('href="contact.html"'), `Missing contact.html link in ${page.file}`);
+    assert.ok(html.includes('id="footer-version"'), `Missing #footer-version in ${page.file}`);
   }
-  assert.ok(indexHtml.includes("Horizon Organisation Portal"));
+
+  const indexHtml = fs.readFileSync(path.join(APP_DIR, "index.html"), "utf8");
+  assert.ok(indexHtml.includes('id="app-version"'));
+  assert.ok(indexHtml.includes('id="app-build"'));
+
+  const errorHtml = fs.readFileSync(path.join(APP_DIR, "error.html"), "utf8");
   assert.ok(errorHtml.includes("404"));
 });
